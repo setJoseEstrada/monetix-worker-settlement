@@ -1,0 +1,44 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint:types
+      - run: npm run test:unit            # incluye la prueba de contrato del evento v2 y la de OpenAPI
+      - name: Contrato OpenAPI válido
+        run: npx --yes @redocly/cli@1.25.11 lint docs/api/openapi.yaml
+      # e2e: base propia + Kafka (en CI se levanta un broker efímero)
+      - name: Infraestructura de prueba
+        run: |
+          docker compose up -d --wait postgres
+          docker run -d --name kafka -p 59094:9092 \
+            -e KAFKA_NODE_ID=1 -e KAFKA_PROCESS_ROLES=broker,controller \
+            -e KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093 \
+            -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:59094 \
+            -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 \
+            -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \
+            -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 apache/kafka:3.8.1
+          for i in $(seq 1 30); do docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list && break; sleep 2; done
+          docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic payment.status-changed --partitions 3
+      - run: npm run keys:generate
+      - run: npm run test:e2e
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - run: docker build -t worker:ci .
+      - uses: aquasecurity/trivy-action@0.28.0
+        with: { image-ref: "worker:ci", severity: "CRITICAL,HIGH", exit-code: "1", ignore-unfixed: true }

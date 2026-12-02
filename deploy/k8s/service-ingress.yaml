@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: monetix-worker-settlement
+  namespace: payments
+spec:
+  selector: { app: monetix-worker-settlement }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+# Comparte el ALB de la API (group.name) y solo publica la ruta del saldo.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: monetix-worker-settlement
+  namespace: payments
+  annotations:
+    alb.ingress.kubernetes.io/group.name: monetix-payments
+    alb.ingress.kubernetes.io/group.order: "10"     # antes que /v1 de la API
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+spec:
+  ingressClassName: alb
+  rules:
+    - host: api.payments.monetix.example
+      http:
+        paths:
+          - path: /v1/merchants/me
+            pathType: Prefix
+            backend: { service: { name: monetix-worker-settlement, port: { name: http } } }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: monetix-worker-settlement
+  namespace: payments
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: monetix-worker-settlement } }

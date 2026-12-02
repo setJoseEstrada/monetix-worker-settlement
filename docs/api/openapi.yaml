@@ -1,0 +1,56 @@
+openapi: 3.1.0
+info:
+  title: monetix-worker-settlement
+  version: 1.0.0
+  summary: Saldo del comercio (liquidación) y salud del worker.
+  description: |
+    El trabajo principal de este servicio es asíncrono (consume `payment.status-changed` v2, ver
+    `contracts/`). Por HTTP solo expone la salud y el saldo. Mismo IdP y roles que monetix-ms-payment-links.
+servers:
+  - url: http://localhost:3101
+    description: Local
+  - url: https://api.payments.monetix.example
+    description: Producción (ficticio; el ALB envía /v1/merchants/me a este servicio)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Salud del worker (probes)
+      security: []
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { status: { const: ok } } } } } }
+  /v1/merchants/me/balance:
+    get:
+      summary: Saldo neto del comercio del token, por moneda
+      description: 'Permiso `balance:read` (auditor, gerente). Consistencia eventual: se actualiza segundos después del cobro.'
+      responses:
+        '200':
+          description: Saldos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  merchantId: { type: string }
+                  balances:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        currency: { type: string, description: ISO 4217 }
+                        amount: { type: integer, description: Centavos, neto de comisión }
+                        updatedAt: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Error:
+      description: Error con formato estándar
+      content:
+        application/json:
+          schema:
+            type: object
+            properties: { error: { type: string }, message: { type: string }, requestId: { type: string } }

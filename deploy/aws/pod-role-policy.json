@@ -1,0 +1,42 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "LeerSoloSuSecreto",
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": "arn:aws:secretsmanager:us-east-1:<AWS_ACCOUNT_ID>:secret:monetix/worker-settlement/production-*"
+    },
+    {
+      "Sid": "DescifrarSoloConSuLlave",
+      "Effect": "Allow",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:us-east-1:<AWS_ACCOUNT_ID>:key/<kms-key-id>",
+      "Condition": { "StringEquals": { "kms:ViaService": "secretsmanager.us-east-1.amazonaws.com" } }
+    },
+    {
+      "Sid": "MskConectar",
+      "Effect": "Allow",
+      "Action": ["kafka-cluster:Connect"],
+      "Resource": "arn:aws:kafka:us-east-1:<AWS_ACCOUNT_ID>:cluster/<msk-cluster-name>/*"
+    },
+    {
+      "Sid": "MskLeerSoloElTopicoDePagos",
+      "Effect": "Allow",
+      "Action": ["kafka-cluster:DescribeTopic", "kafka-cluster:ReadData"],
+      "Resource": "arn:aws:kafka:us-east-1:<AWS_ACCOUNT_ID>:topic/<msk-cluster-name>/*/payment.status-changed"
+    },
+    {
+      "Sid": "MskEscribirSoloSuDlq",
+      "Effect": "Allow",
+      "Action": ["kafka-cluster:DescribeTopic", "kafka-cluster:WriteData"],
+      "Resource": "arn:aws:kafka:us-east-1:<AWS_ACCOUNT_ID>:topic/<msk-cluster-name>/*/settlement.payment.status-changed.DLQ"
+    },
+    {
+      "Sid": "MskSoloSuConsumerGroup",
+      "Effect": "Allow",
+      "Action": ["kafka-cluster:AlterGroup", "kafka-cluster:DescribeGroup"],
+      "Resource": "arn:aws:kafka:us-east-1:<AWS_ACCOUNT_ID>:group/<msk-cluster-name>/*/settlement"
+    }
+  ]
+}

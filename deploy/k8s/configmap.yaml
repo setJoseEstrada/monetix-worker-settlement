@@ -1,0 +1,31 @@
+# Configuración NO sensible. >>> Reemplaza todos los valores <...> <<<
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: monetix-worker-settlement-config
+  namespace: payments
+data:
+  NODE_ENV: "production"
+  PORT: "3101"
+  HOST: "0.0.0.0"
+  SECRETS_PROVIDER: "aws"
+  AWS_REGION: "us-east-1"
+  AWS_SECRET_ID: "monetix/worker-settlement/production"
+  # Base PROPIA de settlement (otra instancia/cluster de RDS que la de payments).
+  DB_HOST: "<settlement-rds-proxy>.proxy-xxxxxxxx.us-east-1.rds.amazonaws.com"
+  DB_MIGRATION_HOST: "<settlement-rds-instance>.xxxxxxxx.us-east-1.rds.amazonaws.com"
+  DB_PORT: "5432"
+  DB_NAME: "monetix_settlement"
+  DB_USER: "ms_settlement_app"
+  DB_MIGRATION_USER: "settlement_migrator"
+  DB_POOL_MAX: "10"
+  MIGRATIONS_ON_START: "false"
+  KAFKA_BROKERS: "b-1.<msk-cluster>.kafka.us-east-1.amazonaws.com:9098,b-2.<msk-cluster>.kafka.us-east-1.amazonaws.com:9098"
+  KAFKA_GROUP_ID: "settlement"
+  KAFKA_SOURCE_TOPIC: "payment.status-changed"
+  KAFKA_DLQ_TOPIC: "settlement.payment.status-changed.DLQ"
+  KAFKA_FROM_BEGINNING: "false"
+  RETRY_MAX_ATTEMPTS: "3"
+  JWT_ISSUER: "https://cognito-idp.us-east-1.amazonaws.com/<user-pool-id>"
+  JWT_AUDIENCE: "monetix-ms-payment-links"
+  LOG_LEVEL: "info"

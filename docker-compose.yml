@@ -1,0 +1,18 @@
+# Base de datos PROPIA del worker. Kafka NO está aquí: es infraestructura compartida
+# (en local la levanta monetix-ms-payment-links en 127.0.0.1:59094; en AWS es MSK).
+name: monetix-worker-settlement
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: monetix_settlement
+      POSTGRES_USER: settlement
+      POSTGRES_PASSWORD: settlement_local_only
+    ports: ["127.0.0.1:55433:5432"]
+    volumes:
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U settlement -d monetix_settlement"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+keys/*.pem
+coverage/
+api.log
+*.log
+.DS_Store
