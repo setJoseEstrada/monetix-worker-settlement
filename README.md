@@ -64,6 +64,9 @@ Esquema: [`contracts/payment-status-changed.v2.schema.json`](contracts/payment-s
 
 ## Arranque local
 
+> ¿Evaluando el caso completo? Sigue el **Inicio rápido** del README de [monetix-ms-payment-links](https://github.com/setJoseEstrada/monetix-ms-payment-links#0-inicio-rápido-para-evaluar-windows-macos-o-linux): levanta los dos servicios en orden.
+
+
 ```bash
 # 1. Kafka compartido (en el repo de payments)
 cd ../monetix-ms-payment-links && docker compose up -d --wait && docker compose run --rm kafka-init
@@ -87,9 +90,9 @@ curl -s localhost:3101/v1/merchants/me/balance -H "Authorization: Bearer $TOKEN"
 ## Pruebas
 
 ```bash
-npm run test:unit   # 33: caso de uso, veneno, reintentos, DLQ, traza, contrato y OpenAPI
+npm run test:unit   # 34: caso de uso, veneno, reintentos, DLQ, traza, contrato y OpenAPI
 npm run test:e2e    # 13: Kafka y PostgreSQL reales (base de pruebas monetix_settlement_test)
-npm test            # 46
+npm test            # 47
 npm run verify      # invariantes del ledger en la base local: saldo = suma del ledger, sin duplicados
 ```
 

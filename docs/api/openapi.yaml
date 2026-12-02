@@ -39,7 +39,7 @@ paths:
                       type: object
                       properties:
                         currency: { type: string, description: ISO 4217 }
-                        amount: { type: integer, description: Centavos, neto de comisión }
+                        amount: { type: integer, description: 'Centavos, neto de comisión' }
                         updatedAt: { type: string, format: date-time }
         '401': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
