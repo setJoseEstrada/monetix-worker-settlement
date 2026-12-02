@@ -128,7 +128,7 @@ Las e2e usan `./keys`: copia las llaves de payments (`cp ../monetix-ms-payment-l
 
 ## Despliegue (borrador, valores ficticios)
 
-- **Manifiestos de Kubernetes, IAM y roles de base de datos:** en el repo de despliegue [monetix-platform-deploy](https://github.com/setJoseEstrada/monetix-platform-deploy) (`apps/worker-settlement/`, `aws/worker-settlement/`, `db/worker-settlement/`). Allí la migración corre como hook PreSync de Argo CD.
+- **Manifiestos de Kubernetes, IAM y roles de base de datos:** en el repo de despliegue [monetix-platform-deploy](https://github.com/setJoseEstrada/monetix-platform-deploy) (`apps/worker-settlement/`, `aws/worker-settlement/`, `db/worker-settlement/`). Allí el worker migra con un initContainer `migrate`, igual que la API.
 - `.github/workflows/`: CI (tipos, unitarias + contrato, e2e con broker efímero, gitleaks, Trivy) y release: OIDC → imagen a ECR → PR con la etiqueta nueva en el repo de despliegue (hoy apagado).
 
 ## Operación
