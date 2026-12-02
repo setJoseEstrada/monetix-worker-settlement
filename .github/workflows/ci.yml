@@ -1,7 +1,11 @@
 name: ci
+# Ramas (Git Flow): develop = integración diaria, main = lo que se entrega/despliega.
+# El CI SOLO corre en main: al hacer push a main y en los pull requests que van hacia main.
+# Push a develop o a ramas feature/* no gasta minutos de Actions.
 on:
-  pull_request:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
 permissions:
   contents: read

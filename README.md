@@ -136,6 +136,23 @@ Las e2e usan `./keys`: copia las llaves de payments (`cp ../monetix-ms-payment-l
 - **Reprocesar la DLQ:** volver a publicar el mensaje en el tópico de origen; el inbox evita duplicados.
 - **Escalar:** más réplicas solo sirven hasta el número de particiones; para más, aumentar particiones del tópico (lo decide su dueño, payments).
 
+## Ramas
+
+Flujo **Git Flow**:
+
+| Rama | Para qué | ¿Corre el CI? |
+|---|---|---|
+| `main` | Lo entregado y desplegable. Solo recibe merges desde `develop` (o `hotfix/*`) | Sí: en cada push y en cada pull request hacia `main` |
+| `develop` | Integración del trabajo diario | No |
+| `feature/<tema>` | Un cambio; sale de `develop` y vuelve a `develop` | No |
+
+```bash
+git switch develop && git pull
+git switch -c feature/mi-cambio      # trabajar, commit
+git push -u origin feature/mi-cambio # PR hacia develop (sin CI)
+# cuando develop está listo: PR develop → main (aquí sí corre el CI)
+```
+
 ## Documentación
 
 - [`docs/api/openapi.yaml`](docs/api/openapi.yaml): contrato HTTP (OpenAPI 3.1), validado contra las rutas del código.
