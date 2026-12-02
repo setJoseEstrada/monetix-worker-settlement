@@ -60,7 +60,7 @@ Esquema: [`contracts/payment-status-changed.v2.schema.json`](contracts/payment-s
 | Node.js | 22+ |
 | Docker Compose | v2 |
 | Kafka | El de `monetix-ms-payment-links` (`docker compose up -d` allá, en `127.0.0.1:59094`) |
-| Puertos libres | `55433` (su PostgreSQL), `3101` (worker) |
+| Puertos libres | `55433` (su PostgreSQL, cambiable con `MONETIX_SETTLEMENT_PG_PORT`), `3101` (`PORT` en `.env`) |
 
 ## Arranque local
 
