@@ -128,10 +128,8 @@ Las e2e usan `./keys`: copia las llaves de payments (`cp ../monetix-ms-payment-l
 
 ## Despliegue (borrador, valores ficticios)
 
-- `deploy/k8s/`: ServiceAccounts (worker y migrador), ConfigMap, Deployment (2 réplicas ≤ 3 particiones, 3 AZ), Service, Ingress que **comparte el ALB** de la API (`group.name: monetix-payments`, ruta `/v1/merchants/me`), PDB y Job de migración.
-- `deploy/aws/`: política del rol del pod (solo su secreto, solo leer `payment.status-changed`, solo escribir su DLQ, solo su consumer group), trust de Pod Identity y de GitHub OIDC, forma del secreto (sin llave del adquirente).
-- `deploy/db/create-roles.sql`: roles de su RDS.
-- `.github/workflows/`: CI (tipos, unitarias + contrato, e2e con broker efímero, gitleaks, Trivy) y CD (OIDC → ECR → aprobación → Job de migración → rollout → smoke → rollback).
+- **Manifiestos de Kubernetes, IAM y roles de base de datos:** en el repo de despliegue [monetix-platform-deploy](https://github.com/setJoseEstrada/monetix-platform-deploy) (`apps/worker-settlement/`, `aws/worker-settlement/`, `db/worker-settlement/`). Allí la migración corre como hook PreSync de Argo CD.
+- `.github/workflows/`: CI (tipos, unitarias + contrato, e2e con broker efímero, gitleaks, Trivy) y release: OIDC → imagen a ECR → PR con la etiqueta nueva en el repo de despliegue (hoy apagado).
 
 ## Operación
 
