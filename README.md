@@ -60,7 +60,7 @@ Esquema: [`contracts/payment-status-changed.v2.schema.json`](contracts/payment-s
 | Node.js | 22+ |
 | Docker Compose | v2 |
 | Kafka | El de `monetix-ms-payment-links` (`docker compose up -d` allá, en `127.0.0.1:59094`) |
-| Puertos libres | `55433` (su PostgreSQL), `3101` (worker) |
+| Puertos libres | `55433` (su PostgreSQL, cambiable con `MONETIX_SETTLEMENT_PG_PORT`), `3101` (`PORT` en `.env`) |
 
 ## Arranque local
 
@@ -128,10 +128,8 @@ Las e2e usan `./keys`: copia las llaves de payments (`cp ../monetix-ms-payment-l
 
 ## Despliegue (borrador, valores ficticios)
 
-- `deploy/k8s/`: ServiceAccounts (worker y migrador), ConfigMap, Deployment (2 réplicas ≤ 3 particiones, 3 AZ), Service, Ingress que **comparte el ALB** de la API (`group.name: monetix-payments`, ruta `/v1/merchants/me`), PDB y Job de migración.
-- `deploy/aws/`: política del rol del pod (solo su secreto, solo leer `payment.status-changed`, solo escribir su DLQ, solo su consumer group), trust de Pod Identity y de GitHub OIDC, forma del secreto (sin llave del adquirente).
-- `deploy/db/create-roles.sql`: roles de su RDS.
-- `.github/workflows/`: CI (tipos, unitarias + contrato, e2e con broker efímero, gitleaks, Trivy) y CD (OIDC → ECR → aprobación → Job de migración → rollout → smoke → rollback).
+- **Manifiestos de Kubernetes, IAM y roles de base de datos:** en el repo de despliegue [monetix-platform-deploy](https://github.com/setJoseEstrada/monetix-platform-deploy) (`apps/worker-settlement/`, `aws/worker-settlement/`, `db/worker-settlement/`). Allí el worker migra con un initContainer `migrate`, igual que la API.
+- `.github/workflows/`: CI (tipos, unitarias + contrato, e2e con broker efímero, gitleaks, Trivy) y release: OIDC → imagen a ECR → PR con la etiqueta nueva en el repo de despliegue (hoy apagado).
 
 ## Operación
 

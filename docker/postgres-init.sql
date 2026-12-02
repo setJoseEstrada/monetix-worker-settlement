@@ -1,4 +1,4 @@
--- SOLO DESARROLLO LOCAL. En AWS los roles los crea infraestructura (deploy/db/create-roles.sql)
+-- SOLO DESARROLLO LOCAL. En AWS los roles los crea infraestructura (db/worker-settlement/create-roles.sql en monetix-platform-deploy)
 -- y las contraseñas viven en Secrets Manager.
 CREATE ROLE settlement_migrator LOGIN PASSWORD 'migrator_local_only';      -- dueño del esquema (DDL)
 CREATE ROLE ms_settlement_app LOGIN PASSWORD 'app_local_only' CONNECTION LIMIT 50; -- el worker
