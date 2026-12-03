@@ -55,6 +55,8 @@ Esquema: [`contracts/payment-status-changed.v2.schema.json`](contracts/payment-s
 
 ## Requisitos
 
+**Instala antes:** [Git](https://git-scm.com/), [Node.js 22 LTS](https://nodejs.org/) y [Docker Desktop](https://www.docker.com/products/docker-desktop/) (en Windows, con el backend WSL 2). Abre Docker Desktop y espera a que diga *Engine running*.
+
 | Herramienta | Versión |
 |---|---|
 | Node.js | 22+ |
