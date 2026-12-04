@@ -11,7 +11,7 @@ export type SettlementOutcome = 'CREDITED' | 'DEBITED' | 'IGNORED' | 'DUPLICATE'
 
 /**
  * Consumidor idempotente (patrón Inbox). Todo en UNA transacción:
- *   1. registrar eventId en processed_event (si ya estaba → DUPLICATE, no se toca el saldo)
+ *   1. registrar eventId en processed_event (si ya estaba -> DUPLICATE, no se toca el saldo)
  *   2. asiento en el ledger (CREDIT al aprobar, DEBIT al cancelar) con la comisión DEL EVENTO
  *   3. saldo += neto con UPDATE atómico
  * Si algo falla, se revierte todo, incluido el registro del evento, y se puede reintentar.

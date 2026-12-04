@@ -9,7 +9,7 @@ import { adminDb, auth, eventually, resetState, statusEvent } from './helpers';
  * El worker con Kafka y PostgreSQL reales. Publica eventos v2 tal como lo hace
  * monetix-ms-payment-links y verifica saldo, ledger, duplicados, DLQ y traza.
  */
-describe('Kafka → worker de settlement (e2e)', () => {
+describe('Kafka -> worker de settlement (e2e)', () => {
   const SOURCE = process.env.KAFKA_SOURCE_TOPIC!;
   const DLQ = process.env.KAFKA_DLQ_TOPIC!;
   let app: INestApplication;
@@ -64,7 +64,7 @@ describe('Kafka → worker de settlement (e2e)', () => {
     return res.body.balances.find((b: any) => b.currency === 'MXN')?.amount ?? 0;
   };
 
-  it('APPROVED v2 → saldo sube el neto con la comisión DEL EVENTO (150.00 - 3.5 % = 144.75)', async () => {
+  it('APPROVED v2 -> saldo sube el neto con la comisión DEL EVENTO (150.00 - 3.5 % = 144.75)', async () => {
     await send(statusEvent());
     expect(await eventually(balance, (b) => b === 14475)).toBe(14475);
   });
