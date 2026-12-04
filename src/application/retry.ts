@@ -10,7 +10,7 @@ export type RetryResult<T> = { ok: true; value: T; attempts: number } | { ok: fa
 
 /**
  * Reintento con backoff exponencial dentro del consumidor.
- *  - PoisonMessageError: no tiene sentido reintentar → falla al primer intento.
+ *  - PoisonMessageError: no tiene sentido reintentar -> falla al primer intento.
  *  - Otros errores (BD caída, evento fuera de orden): se reintentan hasta maxAttempts.
  * Quien llama decide qué hacer con un fallo (mandarlo a la DLQ).
  */
