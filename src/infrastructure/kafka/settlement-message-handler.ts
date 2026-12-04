@@ -29,7 +29,7 @@ const headerText = (h: Record<string, unknown> | undefined, name: string): strin
 };
 
 /**
- * Un mensaje: parsear → aplicar con reintentos → si se agotan, a la DLQ.
+ * Un mensaje: parsear -> aplicar con reintentos -> si se agotan, a la DLQ.
  * Solo regresa cuando el mensaje quedó RESUELTO (aplicado, duplicado o en la DLQ);
  * entonces el consumidor confirma el offset.
  * El traceparent (W3C) del header continúa la traza de la petición HTTP original.

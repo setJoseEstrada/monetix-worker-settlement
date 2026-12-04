@@ -6,10 +6,10 @@ Worker de **settlement** (liquidación) de Monetix. Consume el evento `payment.s
 monetix-ms-payment-links                       monetix-worker-settlement
   POST /v1/payments                              (este repositorio)
   payment + outbox_event (misma tx)
-  relay ──► Kafka: payment.status-changed v2 ──► consumidor (grupo "settlement")
+  relay --> Kafka: payment.status-changed v2 --> consumidor (grupo "settlement")
                    key = paymentId                 inbox + ledger + saldo (UNA tx, SU base)
                    header traceparent              commit del offset después del commit en BD
-                                                   veneno / reintentos agotados ──► settlement.payment.status-changed.DLQ
+                                                   veneno / reintentos agotados --> settlement.payment.status-changed.DLQ
                                                  GET /v1/merchants/me/balance (auditor, gerente)
 ```
 
@@ -131,7 +131,7 @@ Las e2e usan `./keys`: copia las llaves de payments (`cp ../monetix-ms-payment-l
 ## Despliegue (borrador, valores ficticios)
 
 - **Manifiestos de Kubernetes, IAM y roles de base de datos:** en el repo de despliegue [monetix-platform-deploy](https://github.com/setJoseEstrada/monetix-platform-deploy) (`apps/worker-settlement/`, `aws/worker-settlement/`, `db/worker-settlement/`). Allí el worker migra con un initContainer `migrate`, igual que la API.
-- `.github/workflows/`: CI (tipos, unitarias + contrato, e2e con broker efímero, gitleaks, Trivy) y release: OIDC → imagen a ECR → PR con la etiqueta nueva en el repo de despliegue (hoy apagado).
+- `.github/workflows/`: CI (tipos, unitarias + contrato, e2e con broker efímero, gitleaks, Trivy) y release: OIDC -> imagen a ECR -> PR con la etiqueta nueva en el repo de despliegue (hoy apagado).
 
 ## Operación
 
@@ -153,7 +153,7 @@ Flujo **Git Flow**:
 git switch develop && git pull
 git switch -c feature/mi-cambio      # trabajar, commit
 git push -u origin feature/mi-cambio # PR hacia develop (sin CI)
-# cuando develop está listo: PR develop → main (aquí sí corre el CI)
+# cuando develop está listo: PR develop -> main (aquí sí corre el CI)
 ```
 
 ## Documentación
